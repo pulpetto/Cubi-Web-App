@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- Replaced by the `--base-href` given to `flutter build web`. -->
+  <base href="/">
+
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Cubi: Learn to solve the Rubik's cube</title>
+  <meta name="description" content="Learn to solve the Rubik's cube step by step, on your phone or your computer.">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#131f24" media="(prefers-color-scheme: dark)">
+
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Cubi">
+  <link rel="apple-touch-icon" href="icons/Icon-192.png">
+  <link rel="icon" type="image/png" href="favicon.png">
+  <link rel="manifest" href="manifest.json">
+
+  <style>
+    /* Shown while the app downloads, then faded out over its first frame. */
+    html { background: #fff; color-scheme: light dark; }
+    #loading {
+      position: fixed; inset: 0; z-index: 1;
+      display: grid; place-content: center; justify-items: center; gap: 28px;
+      background: #fff; transition: opacity .3s;
+    }
+    #loading.done { opacity: 0; pointer-events: none; }
+    #loading img { width: 112px; height: 112px; border-radius: 26px; }
+    #loading .track {
+      width: 180px; height: 14px; border-radius: 7px;
+      background: #e5e5e5; overflow: hidden;
+    }
+    #loading .bar {
+      height: 100%; width: 100%; border-radius: 7px; background: #58cc02;
+      transform-origin: left; transform: scaleX(.92);
+      animation: load 9s cubic-bezier(.1, .7, .3, 1);
+    }
+    @keyframes load { from { transform: scaleX(.04); } }
+    @media (prefers-color-scheme: dark) {
+      html, #loading { background: #131f24; }
+      #loading .track { background: #37464f; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      #loading .bar { animation: none; }
+    }
+    #loading p {
+      margin: 0; max-width: 320px; text-align: center;
+      font: 700 16px/1.4 system-ui, sans-serif; color: #777;
+    }
+  </style>
+
+  <script>
+    // PostHog, for the Cubi project. Only on Cubi's own site, so testing
+    // doesn't pollute the numbers. Keeps its ID in local storage: no cookies.
+    //
+    // Where the law asks for consent first, nothing is downloaded, stored or
+    // sent before the learner allows it. The app asks them and changes their
+    // choice through this (see page_analytics_consent_web.dart).
+    window.cubiAnalytics = (() => {
+      const key = 'cubi.analytics';
+      const ours = /(^|\.)trycubi\.app$/.test(location.hostname);
+      let chosen = null;
+      try { chosen = localStorage.getItem(key); } catch {}
+
+      // The EU, the EEA, the UK and Switzerland, going by the time zone so
+      // nobody's location is looked up. That's all of Europe and the EU's
+      // regions elsewhere, and browsers that hide their time zone.
+      const zone = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+      const asks = !zone.includes('/') ||
+        /^(Europe|Arctic|Etc)\/|^Atlantic\/(Azores|Canary|Fa(e)?roe|Madeira|Reykjavik)$|^Asia\/(Famagusta|Nicosia)$|^Africa\/Ceuta$|^America\/(Cayenne|Guadeloupe|Marigot|Martinique)$|^Indian\/(Mayotte|Reunion)$/.test(zone);
+
+      const choice = () => !ours ? 'unavailable'
+        : chosen === 'yes' ? 'allowed'
+        : chosen === 'no' ? 'declined'
+        : asks ? 'undecided' : 'allowed';
+
+      function choose(value) {
+        chosen = value;
+        try { localStorage.setItem(key, value); } catch {}
+      }
+
+      let started = false;
+      function start() {
+        if (started) {
+          posthog.set_config?.({ disable_persistence: false });
+          posthog.opt_in_capturing({ captureEventName: false });
+          return;
+        }
+        started = true;
+        !function(t,e){var o,n,p,r;e.__SV||(window.posthog=e,e._i=[],e.init=function(i,s,a){function g(t,e){var o=e.split(".");2==o.length&&(t=t[o[0]],e=o[1]),t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}}(p=t.createElement("script")).type="text/javascript",p.crossOrigin="anonymous",p.async=!0,p.src=s.api_host.replace(".i.posthog.com","-assets.i.posthog.com")+"/static/array.js",(r=t.getElementsByTagName("script")[0]).parentNode.insertBefore(p,r);var u=e;for(void 0!==a?u=e[a]=[]:a="posthog",u.people=u.people||[],u.toString=function(t){var e="posthog";return"posthog"!==a&&(e+="."+a),t||(e+=" (stub)"),e},u.people.toString=function(){return u.toString(1)+".people (stub)"},o="init capture register register_once unregister identify setPersonProperties alias reset get_distinct_id opt_out_capturing opt_in_capturing debug".split(" "),n=0;n<o.length;n++)g(u,o[n]);e._i.push([i,s,a])},e.__SV=1)}(document,window.posthog||[]);
+        posthog.init('phc_uV9sst3MThpRcUdTaex82kR2QUMh95vTvy7g3nW7nqp9', {
+          api_host: 'https://us.i.posthog.com',
+          person_profiles: 'always',
+          persistence: 'localStorage',
+          autocapture: false,
+          disable_session_recording: true,
+          disable_surveys: true,
+        });
+      }
+
+      // What PostHog left in the browser, from before the learner declined.
+      function forget() {
+        for (const storage of ['localStorage', 'sessionStorage']) {
+          try {
+            for (const name of Object.keys(window[storage])) {
+              if (/^(__)?ph_/.test(name)) window[storage].removeItem(name);
+            }
+          } catch {}
+        }
+      }
+
+      if (choice() === 'allowed') start(); else forget();
+
+      return {
+        choice,
+        allow() { choose('yes'); start(); },
+        decline() {
+          choose('no');
+          if (!started) return;
+          // Stays off until the page is left; the next visit clears the rest.
+          posthog.opt_out_capturing();
+          posthog.set_config?.({ disable_persistence: true });
+        },
+      };
+    })();
+  </script>
+</head>
+<body>
+  <div id="loading" role="status" aria-label="Loading Cubi">
+    <img src="icons/Icon-192.png" alt="">
+    <div class="track"><div class="bar"></div></div>
+    <noscript><p>Cubi needs JavaScript to run.</p></noscript>
+  </div>
+  <script>
+    addEventListener('flutter-first-frame', () => {
+      const loading = document.getElementById('loading');
+      loading.classList.add('done');
+      setTimeout(() => loading.remove(), 400);
+    }, { once: true });
+  </script>
+  <script src="flutter_bootstrap.js" async></script>
+</body>
+</html>

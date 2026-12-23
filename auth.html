@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Cubi</title>
+  <style>
+    body {
+      display: grid; place-items: center; min-height: 100vh; margin: 0;
+      font: 700 18px/1.4 system-ui, sans-serif; color: #4b4b4b; background: #fff;
+    }
+    @media (prefers-color-scheme: dark) {
+      body { color: #f1f7fb; background: #131f24; }
+    }
+  </style>
+</head>
+<body>
+  <p hidden>✓ You can close this window.</p>
+  <script>
+    // Signing in ends here (see sign_in_browser_web.dart).
+    const link = window.location.href;
+    history.replaceState(null, '', window.location.pathname);
+    if (sessionStorage.getItem('cubi.signInHere')) {
+      // The browser blocked the sign-in window, so this is the app's own tab.
+      sessionStorage.setItem('cubi.signInLink', link);
+      window.location.replace('./');
+    } else {
+      // The app is waiting for the link in the window behind.
+      document.querySelector('p').hidden = false;
+      localStorage.setItem('cubi.signIn', link);
+      window.close();
+    }
+  </script>
+</body>
+</html>

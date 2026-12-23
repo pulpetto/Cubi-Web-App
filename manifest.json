@@ -1,0 +1,35 @@
+{
+    "name": "Cubi: Learn to solve the Rubik's cube",
+    "short_name": "Cubi",
+    "id": ".",
+    "start_url": ".",
+    "display": "standalone",
+    "background_color": "#02202F",
+    "theme_color": "#02202F",
+    "description": "Learn to solve the Rubik's cube step by step, on your phone or your computer.",
+    "prefer_related_applications": false,
+    "icons": [
+        {
+            "src": "icons/Icon-192.png",
+            "sizes": "192x192",
+            "type": "image/png"
+        },
+        {
+            "src": "icons/Icon-512.png",
+            "sizes": "512x512",
+            "type": "image/png"
+        },
+        {
+            "src": "icons/Icon-maskable-192.png",
+            "sizes": "192x192",
+            "type": "image/png",
+            "purpose": "maskable"
+        },
+        {
+            "src": "icons/Icon-maskable-512.png",
+            "sizes": "512x512",
+            "type": "image/png",
+            "purpose": "maskable"
+        }
+    ]
+}

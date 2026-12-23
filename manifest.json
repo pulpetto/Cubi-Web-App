@@ -1,12 +1,12 @@
 {
-    "name": "Cubi: Learn to solve the Rubik's cube",
+    "name": "Cubi: Learn to solve a 3×3 cube",
     "short_name": "Cubi",
     "id": ".",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#02202F",
     "theme_color": "#02202F",
-    "description": "Learn to solve the Rubik's cube step by step, on your phone or your computer.",
+    "description": "Learn to solve a 3×3 cube like the Rubik's Cube, step by step, on your phone or your computer.",
     "prefer_related_applications": false,
     "icons": [
         {

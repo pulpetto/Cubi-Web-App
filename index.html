@@ -130,7 +130,18 @@
   <div id="loading" role="status" aria-label="Loading Cubi">
     <img src="icons/Icon-192.png" alt="">
     <div class="track"><div class="bar"></div></div>
-    <noscript><p>Cubi needs JavaScript to run.</p></noscript>
+    <!-- The app draws itself, so this is all a site review or a search engine
+         can read. Paddle asks for these links on every site that sells. -->
+    <noscript>
+      <p>Cubi teaches you to solve the Rubik's cube, step by step. It needs
+        JavaScript to run.</p>
+      <p>
+        <a href="https://trycubi.app/pricing/">Pricing</a> ·
+        <a href="https://trycubi.app/terms/">Terms of Service</a> ·
+        <a href="https://trycubi.app/privacy/">Privacy Policy</a> ·
+        <a href="https://trycubi.app/refunds/">Refund Policy</a>
+      </p>
+    </noscript>
   </div>
   <script>
     addEventListener('flutter-first-frame', () => {

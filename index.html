@@ -22,7 +22,8 @@
     html { background: #fff; color-scheme: light dark; }
     #loading {
       position: fixed; inset: 0; z-index: 1;
-      display: grid; place-content: center; justify-items: center; gap: 28px;
+      display: grid; place-content: safe center; justify-items: center; gap: 28px;
+      overflow: auto;
       background: #fff; transition: opacity .3s;
     }
     #loading.done { opacity: 0; pointer-events: none; }
@@ -44,9 +45,18 @@
     @media (prefers-reduced-motion: reduce) {
       #loading .bar { animation: none; }
     }
-    #loading p {
-      margin: 0; max-width: 320px; text-align: center;
-      font: 700 16px/1.4 system-ui, sans-serif; color: #777;
+    /* The app covers the page from then on, but its text stays readable. */
+    #loading.under { z-index: -1; opacity: 1; transition: none; }
+    #loading section {
+      max-width: 440px; padding: 0 24px; text-align: center;
+      font: 500 14px/1.5 system-ui, sans-serif; color: #777;
+    }
+    #loading h1 { margin: 0 0 10px; font-size: 18px; color: #4b4b4b; }
+    #loading p { margin: 0 0 10px; }
+    #loading a { color: inherit; }
+    @media (prefers-color-scheme: dark) {
+      #loading section { color: #9fb0b8; }
+      #loading h1 { color: #f1f7fb; }
     }
   </style>
 
@@ -127,27 +137,43 @@
   </script>
 </head>
 <body>
-  <div id="loading" role="status" aria-label="Loading Cubi">
+  <div id="loading">
     <img src="icons/Icon-192.png" alt="">
-    <div class="track"><div class="bar"></div></div>
+    <div class="track" role="status" aria-label="Loading Cubi"><div class="bar"></div></div>
     <!-- The app draws itself, so this is all a site review or a search engine
-         can read. Paddle asks for these links on every site that sells. -->
-    <noscript>
-      <p>Cubi teaches you to solve the Rubik's cube, step by step. It needs
-        JavaScript to run.</p>
+         can read. Paddle asks every site that sells to say what the product is,
+         what it costs and what its policies are. Keep the prices the same as on
+         trycubi.app/pricing. -->
+    <section>
+      <h1>Cubi: learn to solve the Rubik's cube</h1>
+      <p>Cubi is an online course and app that teaches you to solve a 3×3 cube,
+        with 47 short interactive lessons and a 3D practice cube. It runs in
+        your browser.</p>
+      <p>The first lesson is free. <b>Cubi Pro</b> is a digital product that
+        unlocks the full course and practice right after you pay. Nothing is
+        shipped.</p>
+      <p><b>Yearly:</b> $49.99 a year, with a 3-day free trial for new
+        subscribers. Renews until you cancel.<br>
+        <b>Lifetime:</b> $99.99 once.<br>
+        US prices. You see the price for your country before you pay.</p>
+      <noscript><p>Cubi needs JavaScript to run.</p></noscript>
       <p>
         <a href="https://trycubi.app/pricing/">Pricing</a> ·
         <a href="https://trycubi.app/terms/">Terms of Service</a> ·
         <a href="https://trycubi.app/privacy/">Privacy Policy</a> ·
         <a href="https://trycubi.app/refunds/">Refund Policy</a>
       </p>
-    </noscript>
+    </section>
   </div>
   <script>
     addEventListener('flutter-first-frame', () => {
       const loading = document.getElementById('loading');
       loading.classList.add('done');
-      setTimeout(() => loading.remove(), 400);
+      for (const link of loading.querySelectorAll('a')) link.tabIndex = -1;
+      setTimeout(() => {
+        loading.querySelector('.track').remove();
+        loading.classList.add('under');
+      }, 400);
     }, { once: true });
   </script>
   <script src="flutter_bootstrap.js" async></script>
